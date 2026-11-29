@@ -36,6 +36,8 @@ monorepo:
 
 - [`@homestuck/assets`](./packages/assets) — Reusable shapes, symbols, and fonts.
 - [`@homestuck/env`](./packages/env) — T3-Env environment variable schemas and validations.
+- [`@homestuck/game-sdk`](./packages/game-sdk) — Host and game message protocol, game client, and
+  test harness for sandboxed iframe games.
 - [`@homestuck/styles`](./packages/styles) — CSS and Tailwind CSS styles.
 - [`@homestuck/tokens`](./packages/tokens) — Design Token Community Group specification-compliant
   tokens.

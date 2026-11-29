@@ -1,0 +1,30 @@
+{
+  "name": "@homestuck/game-sdk",
+  "private": true,
+  "description": "Host and game message protocol, game client, and test harness for sandboxed iframe games.",
+  "type": "module",
+  "imports": {
+    "#client/*": "./src/client/*.ts",
+    "#harness/*": "./src/harness/*.ts",
+    "#protocol/*": "./src/protocol/*.ts",
+    "#test/*": "./src/test/*.ts"
+  },
+  "exports": {
+    "./client": "./src/client/index.ts",
+    "./harness": "./src/harness/index.ts",
+    "./protocol": "./src/protocol/index.ts"
+  },
+  "scripts": {
+    "clean": "rm -rf .turbo node_modules",
+    "format": "vp fmt",
+    "lint": "vp lint",
+    "test": "vp test run",
+    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@homestuck/tsconfig": "workspace:^"
+  }
+}
