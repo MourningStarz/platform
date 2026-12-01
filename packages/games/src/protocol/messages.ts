@@ -16,9 +16,9 @@ export const CHANNEL = 'homestuck-games'
  */
 export const helloMessageSchema = z.strictObject({
   channel: z.literal(CHANNEL),
+  client: z.string().max(64),
   manifestId: slugSchema,
   protocol: z.strictObject({ max: z.int().positive(), min: z.int().positive() }),
-  client: z.string().max(64),
   type: z.literal('hello'),
 })
 

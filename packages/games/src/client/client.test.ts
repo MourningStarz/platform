@@ -343,9 +343,9 @@ describe('test host', () => {
     const host = track(createTestHost())
     const posted = {
       channel: CHANNEL,
+      client: 'x',
       manifestId: 'sample-game',
       protocol: { max: 1, min: 1 },
-      client: 'x',
       type: 'hello',
     }
     const seen: unknown[] = []

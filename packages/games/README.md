@@ -3,14 +3,14 @@
 Contract between a host page and a game running in a sandboxed iframe on a separate origin.
 Engine-agnostic, with no dependency on React, Payload or the CMS.
 
-> Status: alpha, private. Games track, parked. Not part of `@homestuck/sdk`.
-> Covers the protocol, the game client and the test harness. Saves,
-> analytics, the Phaser plugin (`./phaser`) and the host component (`./host`) are not built yet.
+> Status: alpha, private. Games track, parked. Not part of `@homestuck/sdk`. Covers the protocol,
+> the game client and the test harness. Saves, analytics, the Phaser plugin (`./phaser`) and the
+> host component (`./host`) are not built yet.
 
 ## Entry points
 
-| Entry                          | Runs in     | Contents                                                                   |
-| ------------------------------ | ----------- | -------------------------------------------------------------------------- |
+| Entry                       | Runs in     | Contents                                                                   |
+| --------------------------- | ----------- | -------------------------------------------------------------------------- |
 | `@homestuck/games/protocol` | Everywhere  | `game.json` manifest schema, message schemas, protocol version, `SdkError` |
 | `@homestuck/games/client`   | Game iframe | `connect()` and the game-side API                                          |
 | `@homestuck/games/harness`  | Tests       | `createTestHost()`, an in-memory host using a real `MessageChannel`        |

@@ -145,9 +145,9 @@ const awaitConnect = (transport: ClientTransport, manifest: GameManifest) =>
     })
     transport.postToHost({
       channel: CHANNEL,
+      client: CLIENT_VERSION,
       manifestId: manifest.id,
       protocol: manifest.protocol,
-      client: CLIENT_VERSION,
       type: 'hello',
     })
   })
