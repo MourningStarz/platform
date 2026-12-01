@@ -9,6 +9,7 @@
     "clean": "rm -rf .turbo node_modules",
     "format": "vp fmt",
     "lint": "vp lint",
+    "test": "vp test run",
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
   },
   "devDependencies": {
     "@homestuck/tsconfig": "workspace:^",
-    "@homestuck/types": "workspace:^"
+    "@homestuck/types": "workspace:^",
+    "@homestuck/vitest-config": "workspace:^"
   }
 }

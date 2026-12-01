@@ -1,0 +1,24 @@
+{
+  "name": "@homestuck/vitest-config",
+  "private": true,
+  "description": "Shared Vitest presets (node, browser, coverage) for workspace packages.",
+  "type": "module",
+  "exports": {
+    "./browser": "./src/browser.ts",
+    "./coverage": "./src/coverage.ts",
+    "./node": "./src/node.ts"
+  },
+  "scripts": {
+    "clean": "rm -rf .turbo node_modules",
+    "format": "vp fmt",
+    "lint": "vp lint",
+    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+  },
+  "devDependencies": {
+    "@homestuck/tsconfig": "workspace:^",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "vite-plus": "catalog:"
+  }
+}
