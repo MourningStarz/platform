@@ -9,8 +9,7 @@
   "scripts": {
     "clean": "rm -rf .turbo node_modules",
     "format": "vp fmt",
-    "lint": "vp lint",
-    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+    "lint": "vp lint"
   },
   "devDependencies": {
     "@homestuck/tsconfig": "workspace:^",
