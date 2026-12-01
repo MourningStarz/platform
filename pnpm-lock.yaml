@@ -431,7 +431,7 @@ importers:
         specifier: workspace:^
         version: link:../tsconfig
 
-  packages/game-sdk:
+  packages/games:
     dependencies:
       zod:
         specifier: 'catalog:'

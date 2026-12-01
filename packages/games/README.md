@@ -1,18 +1,19 @@
-# @homestuck/game-sdk
+# @homestuck/games
 
 Contract between a host page and a game running in a sandboxed iframe on a separate origin.
 Engine-agnostic, with no dependency on React, Payload or the CMS.
 
-> Status: alpha, private. Covers the protocol, the game client and the test harness. Saves,
+> Status: alpha, private. Games track, parked. Not part of `@homestuck/sdk`.
+> Covers the protocol, the game client and the test harness. Saves,
 > analytics, the Phaser plugin (`./phaser`) and the host component (`./host`) are not built yet.
 
 ## Entry points
 
 | Entry                          | Runs in     | Contents                                                                   |
 | ------------------------------ | ----------- | -------------------------------------------------------------------------- |
-| `@homestuck/game-sdk/protocol` | Everywhere  | `game.json` manifest schema, message schemas, protocol version, `SdkError` |
-| `@homestuck/game-sdk/client`   | Game iframe | `connect()` and the game-side API                                          |
-| `@homestuck/game-sdk/harness`  | Tests       | `createTestHost()`, an in-memory host using a real `MessageChannel`        |
+| `@homestuck/games/protocol` | Everywhere  | `game.json` manifest schema, message schemas, protocol version, `SdkError` |
+| `@homestuck/games/client`   | Game iframe | `connect()` and the game-side API                                          |
+| `@homestuck/games/harness`  | Tests       | `createTestHost()`, an in-memory host using a real `MessageChannel`        |
 
 ## Handshake
 
@@ -32,7 +33,7 @@ unknown requests are answered with `UNSUPPORTED`.
 ## Game usage
 
 ```ts
-import { connect } from '@homestuck/game-sdk/client'
+import { connect } from '@homestuck/games/client'
 
 import manifest from '../game.json'
 
@@ -65,8 +66,8 @@ Requests time out with `TIMEOUT`, and host failures keep their error code.
 ## Testing a game
 
 ```ts
-import { connect } from '@homestuck/game-sdk/client'
-import { createTestHost } from '@homestuck/game-sdk/harness'
+import { connect } from '@homestuck/games/client'
+import { createTestHost } from '@homestuck/games/harness'
 
 const host = createTestHost({ context: { params: { level: 2 } } })
 const sdk = await connect({ manifest, transport: host.transport })
@@ -91,6 +92,6 @@ running.
 ## Scripts
 
 ```sh
-pnpm --filter @homestuck/game-sdk test
-pnpm --filter @homestuck/game-sdk typecheck
+pnpm --filter @homestuck/games test
+pnpm --filter @homestuck/games typecheck
 ```

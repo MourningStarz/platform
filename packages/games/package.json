@@ -1,7 +1,7 @@
 {
-  "name": "@homestuck/game-sdk",
+  "name": "@homestuck/games",
   "private": true,
-  "description": "Host and game message protocol, game client, and test harness for sandboxed iframe games.",
+  "description": "Host and game message protocol, game client and test harness for sandboxed iframe games.",
   "type": "module",
   "imports": {
     "#client/*": "./src/client/*.ts",
