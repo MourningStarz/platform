@@ -1,7 +1,6 @@
 import { dasherize } from 'inflection'
 
 import type { KebabCase } from '@homestuck/types'
-
 /**
  * Formats a given `string` to kebab case.
  *
@@ -12,4 +11,4 @@ import type { KebabCase } from '@homestuck/types'
  * @returns {string} The given string in kebab case.
  */
 export const toKebabCase = <T extends string>(value: T): KebabCase<T> =>
-  dasherize(value.toLowerCase()) as KebabCase<T>
+  dasherize(value.replace(/([a-z\d])([A-Z])/g, '$1_$2').toLowerCase()) as KebabCase<T>
