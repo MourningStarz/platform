@@ -1,0 +1,5 @@
+/* With Tailwind v4: the SDK theme, plus a source so Tailwind finds the classes the components use. */
+@import 'tailwindcss';
+@import '@homestuck/sdk/styles/tokens.css';
+@import '@homestuck/sdk/styles/tailwind.css';
+@source '../node_modules/@homestuck/sdk';

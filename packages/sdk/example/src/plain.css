@@ -1,0 +1,4 @@
+/* Without Tailwind: prebuilt component CSS. */
+@import '@homestuck/sdk/styles/tokens.css';
+@import '@homestuck/sdk/styles/base.css';
+@import '@homestuck/sdk/ui.css';
