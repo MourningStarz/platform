@@ -19,7 +19,7 @@ import {
   gameRequestResultSchemas,
   gameRequestSchema,
 } from '#protocol/messages'
-import { SDK_VERSION } from '#protocol/version'
+import { CLIENT_VERSION } from '#protocol/version'
 
 import { browserTransport } from './transport'
 
@@ -147,7 +147,7 @@ const awaitConnect = (transport: ClientTransport, manifest: GameManifest) =>
       channel: CHANNEL,
       manifestId: manifest.id,
       protocol: manifest.protocol,
-      sdk: SDK_VERSION,
+      client: CLIENT_VERSION,
       type: 'hello',
     })
   })

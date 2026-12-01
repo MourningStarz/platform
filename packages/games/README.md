@@ -85,7 +85,7 @@ for version mismatches. `deliver()` and `postRaw()` send untrusted input to the 
 
 ## Versioning
 
-`PROTOCOL_VERSION` is an integer, separate from the package version. Additive changes keep it;
+`GAME_PROTOCOL_VERSION` is an integer, separate from the package version. Additive changes keep it;
 breaking changes bump it, and hosts keep supporting older versions so pinned game builds keep
 running.
 

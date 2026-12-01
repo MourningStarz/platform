@@ -2,12 +2,12 @@
  * Integer protocol version, separate from the package's semver. Additive changes keep it; breaking
  * changes bump it, and hosts keep supporting older versions so pinned game builds keep running.
  */
-export const PROTOCOL_VERSION = 1
+export const GAME_PROTOCOL_VERSION = 1
 
 /**
  * Version of this SDK, reported to the host in the `hello` message.
  */
-export const SDK_VERSION = '0.0.0-alpha.0'
+export const CLIENT_VERSION = '0.0.0-alpha.0'
 
 /**
  * An inclusive range of protocol versions.

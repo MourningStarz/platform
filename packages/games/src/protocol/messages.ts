@@ -7,7 +7,7 @@ import { slugSchema } from './manifest'
  * Tag on every window-level message so hosts and games ignore unrelated `postMessage` traffic.
  * After the handshake all traffic moves to a private `MessageChannel` port.
  */
-export const CHANNEL = 'homestuck-game-sdk'
+export const CHANNEL = 'homestuck-games'
 
 // --- Handshake (window.postMessage) -----------------------------------------------------------------
 
@@ -18,7 +18,7 @@ export const helloMessageSchema = z.strictObject({
   channel: z.literal(CHANNEL),
   manifestId: slugSchema,
   protocol: z.strictObject({ max: z.int().positive(), min: z.int().positive() }),
-  sdk: z.string().max(64),
+  client: z.string().max(64),
   type: z.literal('hello'),
 })
 

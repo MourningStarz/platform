@@ -345,7 +345,7 @@ describe('test host', () => {
       channel: CHANNEL,
       manifestId: 'sample-game',
       protocol: { max: 1, min: 1 },
-      sdk: 'x',
+      client: 'x',
       type: 'hello',
     }
     const seen: unknown[] = []

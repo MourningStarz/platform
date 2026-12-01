@@ -12,7 +12,7 @@ import type { ProtocolRange } from '#protocol/version'
 
 import { SdkError } from '#protocol/errors'
 import { CHANNEL, helloMessageSchema, hostInboundSchema } from '#protocol/messages'
-import { negotiateProtocol, PROTOCOL_VERSION } from '#protocol/version'
+import { negotiateProtocol, GAME_PROTOCOL_VERSION } from '#protocol/version'
 
 /**
  * Stand-in for the host window, used as the `source` of messages the test host delivers.
@@ -129,7 +129,7 @@ export const createTestHost = ({
   context: contextOverrides = {},
   handlers = {},
   origin = 'https://host.test',
-  protocol: hostProtocol = { max: PROTOCOL_VERSION, min: PROTOCOL_VERSION },
+  protocol: hostProtocol = { max: GAME_PROTOCOL_VERSION, min: GAME_PROTOCOL_VERSION },
   respondToHello = true,
   sendInit = true,
 }: TestHostOptions = {}): TestHost => {
