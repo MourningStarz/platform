@@ -29,3 +29,11 @@ const layerOrder = await readFile(path.join(dist, 'styles', 'layers.css'), 'utf8
 
 await writeFile(path.join(dist, 'ui.css'), `${layerOrder}@layer components {\n${css}\n}\n`)
 console.log(`ui.css: ${String(candidates.length)} candidates, ${(css.length / 1024).toFixed(1)} kB`)
+
+// styles/all.css: single-import convenience entry. Tokens, base defaults and prebuilt component
+// CSS — no Tailwind required. Import this and nothing else to get a working page.
+await writeFile(
+  path.join(dist, 'styles', 'all.css'),
+  `@import './tokens.css';\n@import './base.css';\n@import '../ui.css';\n`,
+)
+console.log('styles/all.css written')

@@ -1,36 +1,50 @@
 # @homestuck/sdk
 
-Build sites, front ends and integrations on the Homestuck platform. One package with the design
-tokens, styles, UI components, utilities and types the platform uses.
+Build sites, front ends and integrations on the Homestuck platform.
 
-> Status: 0.x, private, not yet published. Entries can change before 1.0.
+> Status: 0.x, private, not yet published. Entries may change before 1.0.
 
-## Entries
+## Install
 
-| Import                                  | Contents                                                                    |
-| --------------------------------------- | --------------------------------------------------------------------------- |
-| `@homestuck/sdk/ui`                     | Components (`Button`, `Spinner`, `StyleSheet`) and hooks                    |
-| `@homestuck/sdk/ui.css`                 | Prebuilt CSS for every `/ui` component, in `@layer components`. No Tailwind |
-| `@homestuck/sdk/utils`                  | String helpers, `formatDateTime`, `isObject`, `sleep`, `toSafeStyleSheet`   |
-| `@homestuck/sdk/types`                  | Shared TypeScript types, including `CSSStyleSheet`                          |
-| `@homestuck/sdk/tokens/*.json`          | Design tokens (DTCG format)                                                 |
-| `@homestuck/sdk/styles/layers.css`      | Cascade layer order                                                         |
-| `@homestuck/sdk/styles/tokens.css`      | Color and gradient CSS variables, in `@layer tokens`                        |
-| `@homestuck/sdk/styles/base.css`        | Base defaults, in `@layer base`                                             |
-| `@homestuck/sdk/styles/tailwind.css`    | Tailwind v4 theme, variants and animations                                  |
-| `@homestuck/sdk/config/tsconfig.*.json` | TypeScript configs to extend                                                |
-
-## Styling
-
-Without Tailwind:
-
-```css
-@import '@homestuck/sdk/styles/tokens.css';
-@import '@homestuck/sdk/styles/base.css';
-@import '@homestuck/sdk/ui.css';
+```sh
+npm install @homestuck/sdk
 ```
 
-With Tailwind v4:
+Peer dependencies: `react` and `react-dom` ≥ 19. If you only use styles or utilities, you don't
+need them.
+
+## Getting started
+
+Pick the path that fits your project. Each is opt-in — import only what you need.
+
+### Path 1 — just the styles (no framework required)
+
+One line gets you tokens, base defaults and all pre-built component styles:
+
+```css
+@import '@homestuck/sdk/styles/all.css';
+```
+
+That's it. Use the CSS custom properties from `styles/tokens.css` in your own CSS, and the
+components will look right if you use the HTML structure the SDK expects.
+
+### Path 2 — styles with React components
+
+```sh
+npm install react react-dom
+```
+
+```tsx
+import { Button, Spinner, StyleSheet } from '@homestuck/sdk/ui'
+```
+
+Import the styles alongside:
+
+```css
+@import '@homestuck/sdk/styles/all.css';
+```
+
+Or, if you use Tailwind v4, skip `all.css` and use this instead:
 
 ```css
 @import 'tailwindcss';
@@ -39,13 +53,22 @@ With Tailwind v4:
 @source '../node_modules/@homestuck/sdk';
 ```
 
-Layer order: `reset, tokens, base, theme, components, effects, page, overrides`. Your own CSS in
-`page` or `overrides` wins over the SDK.
+### Path 3 — utilities and types only (no CSS, no React)
 
-## `StyleSheet`
+```ts
+import { toKebabCase, formatDateTime, toSafeStyleSheet } from '@homestuck/sdk/utils'
+import type { CSSProperties } from '@homestuck/sdk/types'
+```
 
-Renders an object of CSS rules as a `<style>` element. Values are checked before they're written, so
-untrusted data can't close the element or inject rules; unsafe parts are dropped.
+No side effects, fully tree-shakeable.
+
+---
+
+## `StyleSheet` component
+
+Renders an object of CSS rules as a `<style>` element. Values are sanitized before they're written,
+so untrusted data can't close the element or inject rules — unsafe parts are dropped with an
+optional warning.
 
 ```tsx
 import { StyleSheet } from '@homestuck/sdk/ui'
@@ -57,14 +80,39 @@ import { StyleSheet } from '@homestuck/sdk/ui'
 />
 ```
 
+---
+
+## Entries
+
+| Import                                   | Contents                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------- |
+| `@homestuck/sdk/styles/all.css`          | Tokens + base + prebuilt component CSS. Single-import, no Tailwind needed  |
+| `@homestuck/sdk/ui`                      | React components (`Button`, `Spinner`, `StyleSheet`) and hooks             |
+| `@homestuck/sdk/ui.css`                  | Prebuilt CSS for `/ui` components only, in `@layer components`             |
+| `@homestuck/sdk/utils`                   | String helpers, `formatDateTime`, `isObject`, `sleep`, `toSafeStyleSheet`  |
+| `@homestuck/sdk/types`                   | Shared TypeScript types, including `CSSProperties`                         |
+| `@homestuck/sdk/tokens/*.json`           | Design tokens in DTCG format                                               |
+| `@homestuck/sdk/styles/layers.css`       | Cascade layer declaration only                                             |
+| `@homestuck/sdk/styles/tokens.css`       | Color and gradient CSS variables, in `@layer tokens`                       |
+| `@homestuck/sdk/styles/base.css`         | Base defaults (`interpolate-size`, etc.), in `@layer base`                 |
+| `@homestuck/sdk/styles/tailwind.css`     | Tailwind v4 theme mapping, variants and animations                         |
+| `@homestuck/sdk/config/tsconfig.*.json`  | TypeScript configs to extend                                               |
+
+Layer order the SDK uses: `reset, tokens, base, theme, components, effects, page, overrides`. Your
+own CSS in `page` or `overrides` always wins.
+
+---
+
 ## Development
 
 ```sh
-pnpm --filter @homestuck/sdk build          # dist/
+pnpm --filter @homestuck/sdk build          # writes dist/
 pnpm --filter @homestuck/sdk test
 pnpm --filter @homestuck/sdk check:package  # publint + "Are the types wrong?" on the packed tarball
-pnpm --filter @homestuck/sdk api:check      # fails if api/sdk.api.d.ts is stale; api:update rewrites it
+pnpm --filter @homestuck/sdk api:check      # fails if api/sdk.api.d.ts is stale
+pnpm --filter @homestuck/sdk api:update     # regenerate api/sdk.api.d.ts
+pnpm --filter @homestuck/sdk test:example   # tarball install + plain and Tailwind builds
 ```
 
-The SDK bundles the private workspace packages (`ui`, `utils`, `types`, `styles`, `tokens`) so only
-`@homestuck/sdk` is published.
+The SDK bundles the private workspace packages (`ui`, `utils`, `types`, `styles`, `tokens`), so
+only `@homestuck/sdk` is published. Private package names don't appear in the published JS or `.d.ts`.

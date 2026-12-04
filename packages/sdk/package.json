@@ -10,6 +10,7 @@
   ],
   "exports": {
     "./config/*": "./dist/config/*",
+    "./styles/all.css": "./dist/styles/all.css",
     "./styles/*.css": "./dist/styles/*.css",
     "./tokens/*.json": "./dist/tokens/*.json",
     "./types": {
