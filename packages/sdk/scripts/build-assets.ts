@@ -32,6 +32,20 @@ await write(
   `@import './layers.css';\n@layer base {\n  html {\n    interpolate-size: allow-keywords;\n  }\n}\n`,
 )
 
+// styles/theme.css and styles/theme-shadcn.css: the semantic variables (`--primary`, `--background`,
+// `--radius`, ...) that the components and `tailwind.css` read. `theme.css` is the default (mspa:
+// applies to `:root` and `[data-theme='mspa']`); `theme-shadcn.css` is opt-in via
+// `data-theme="shadcn"` and must be imported after `theme.css`. Both sit in the `theme` layer.
+// TODO: the sources live in apps/design-system; move them into @homestuck/styles.
+const themesSrc = path.resolve(root, '..', '..', 'apps', 'design-system', 'src', 'styles', 'themes')
+for (const [name, file] of [
+  ['mspa', 'theme.css'],
+  ['shadcn', 'theme-shadcn.css'],
+] as const) {
+  const css = await read(path.join(themesSrc, `${name}.css`))
+  await write(out('styles', file), `@import './layers.css';\n@layer theme {\n${css}\n}\n`)
+}
+
 // styles/tailwind.css: Tailwind v4 theme mapping, variants and animations. Consumers import
 // `tailwindcss` themselves and add an `@source` line for the SDK's `dist/`.
 await cp(path.join(stylesSrc, 'styles', 'tailwind'), out('styles', 'tailwind'), { recursive: true })
