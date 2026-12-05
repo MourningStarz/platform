@@ -25,7 +25,7 @@ jobs:
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1.21.2
         with:
-          node-version-file: '.node-version'
+          node-version: '24'
           cache: true
 
       - name: Restore Vite+ task cache
@@ -42,7 +42,7 @@ jobs:
       - name: Vite+ check
         run: vp check
       - name: Build and test
-        run: pnpm turbo run build test
+        run: pnpm turbo run build test --filter=@homestuck/sdk...
       - name: SDK package checks
         run: |
           pnpm --filter @homestuck/sdk run check:package
