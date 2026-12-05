@@ -655,9 +655,6 @@ importers:
       '@homestuck/types':
         specifier: workspace:^
         version: link:../types
-      '@homestuck/vitest-config':
-        specifier: workspace:^
-        version: link:../vitest-config
 
   packages/vitest-config:
     devDependencies:
