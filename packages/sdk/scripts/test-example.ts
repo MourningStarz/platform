@@ -34,7 +34,33 @@ await cp(path.join(root, 'example'), path.join(work, 'example'), {
 })
 
 const example = path.join(work, 'example')
-run('pnpm', ['install', '--ignore-workspace', '--config.minimum-release-age=0'], example)
+// No `minimum-release-age` override: the example install follows pnpm's default supply-chain
+// policy, like a consumer's. If a direct dependency in `example/package.json` is too new, pin an
+// older version there.
+run('pnpm', ['install', '--ignore-workspace'], example)
+
+// The shipped tsconfig presets must not carry settings that only work inside the workspace:
+// `include` and `exclude` resolve against the preset's folder in `node_modules`, build-info
+// settings write there, and `types` demands packages the consumer may not have.
+const forbidden = {
+  compilerOptions: ['incremental', 'tsBuildInfoFile', 'types'],
+  root: ['exclude', 'include'],
+}
+for (const name of ['tsconfig.base.json', 'tsconfig.react.json']) {
+  const file = path.join(example, 'node_modules', '@homestuck', 'sdk', 'config', name)
+  const config = JSON.parse(await readFile(file, 'utf8')) as {
+    compilerOptions?: Record<string, unknown>
+  } & Record<string, unknown>
+  const leaked = [
+    ...forbidden.root.filter((key) => key in config),
+    ...forbidden.compilerOptions.filter((key) => key in (config.compilerOptions ?? {})),
+  ]
+  if (leaked.length > 0)
+    throw new Error(`${name}: the shipped preset must not set ${leaked.join(', ')}`)
+}
+// A consumer config that extends the preset and sets no `include` type-checks its own files.
+run('pnpm', ['exec', 'tsc', '-p', 'tsconfig.preset-check.json', '--noEmit'], example)
+
 run('pnpm', ['run', 'build'], example)
 
 for (const name of ['plain', 'tailwind']) {

@@ -2,7 +2,7 @@
  * Writes `dist/package.json`, the manifest that is published. The workspace manifest uses
  * `catalog:` and `workspace:` versions and lists private packages as dev dependencies; the
  * published one has real version ranges, no dev dependencies and paths relative to `dist/`. Publish
- * from `dist/` (`pnpm publish dist`).
+ * from `dist/` (`pnpm publish dist`) once `private` is `false` in the workspace manifest.
  */
 import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -15,6 +15,7 @@ type Manifest = {
   license: string
   name: string
   peerDependencies?: Record<string, string>
+  private?: boolean
   sideEffects: string[]
   type: string
   version: string
@@ -47,7 +48,12 @@ const published = {
   exports: strip(pkg.exports),
   license: pkg.license,
   name: pkg.name,
-  peerDependencies: await resolve(pkg.peerDependencies),
+  // Peer ranges are written by hand in `package.json` and copied as they are. Resolving them from
+  // the installed version would pin consumers to the newest React the workspace happens to use.
+  peerDependencies: pkg.peerDependencies,
+  // Copied from the workspace manifest so `pnpm publish dist` refuses while the package is private.
+  // Publishing is enabled by setting `"private": false` in `package.json`.
+  private: pkg.private,
   repository: {
     directory: 'packages/sdk',
     type: 'git',

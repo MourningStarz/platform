@@ -1,11 +1,15 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+/**
+ * Resolves a package specifier to a file path (handles spaces and Windows drive letters).
+ */
+const resolveFile = (specifier: string) => fileURLToPath(import.meta.resolve(specifier))
 
 const root = path.resolve(import.meta.dirname, '..')
 const dist = path.join(root, 'dist')
-const stylesSrc = path.dirname(
-  path.dirname(import.meta.resolve('@homestuck/styles/colors.css').replace('file://', '')),
-)
+const stylesSrc = path.dirname(path.dirname(resolveFile('@homestuck/styles/colors.css')))
 const read = (file: string) => readFile(file, 'utf8')
 const write = async (file: string, content: string) => {
   await mkdir(path.dirname(file), { recursive: true })
@@ -42,7 +46,11 @@ for (const [name, file] of [
   ['mspa', 'theme.css'],
   ['shadcn', 'theme-shadcn.css'],
 ] as const) {
-  const css = await read(path.join(themesSrc, `${name}.css`))
+  const source = await read(path.join(themesSrc, `${name}.css`))
+  // The theme files define `--chart1` to `--chart5`, but the Tailwind mapping in `tailwind.css` reads
+  // `--chart-1` to `--chart-5`, so chart colors would not resolve. Rename them in the copy only: the
+  // sources belong to apps/design-system and are not edited (D15). Report the mismatch to the owner.
+  const css = source.replaceAll(/--chart(\d)\b/g, '--chart-$1')
   await write(out('styles', file), `@import './layers.css';\n@layer theme {\n${css}\n}\n`)
 }
 
@@ -56,20 +64,49 @@ await write(
 )
 
 // config: TypeScript base configs that consumers can extend.
-const tsconfigDir = path.dirname(
-  import.meta.resolve('@homestuck/tsconfig/base.json').replace('file://', ''),
+const tsconfigDir = path.dirname(resolveFile('@homestuck/tsconfig/base.json'))
+
+type TsConfig = { compilerOptions?: Record<string, unknown>; extends?: string } & Record<
+  string,
+  unknown
+>
+
+/**
+ * Makes a workspace tsconfig usable from `node_modules`. Options that only make sense for the
+ * workspace's own packages are removed, because TypeScript resolves them against the preset's
+ * folder, which is inside the consumer's `node_modules`:
+ *
+ * - `include` and `exclude` would point at the preset's own folder, leaving the consumer with no
+ *   input files.
+ * - `tsBuildInfoFile` and `incremental` would write build info into `node_modules`.
+ * - `types` would require `@types/node`, `@types/react` and `@types/react-dom` in every consumer.
+ *
+ * Consumers set `include`, `exclude` and `types` in their own tsconfig.
+ */
+const toConsumerConfig = (config: TsConfig, parent?: string): TsConfig => {
+  const { exclude: _exclude, include: _include, ...rest } = config
+  const {
+    incremental: _incremental,
+    tsBuildInfoFile: _tsBuildInfoFile,
+    types: _types,
+    ...compilerOptions
+  } = config.compilerOptions ?? {}
+  return { ...rest, ...(parent ? { extends: parent } : {}), compilerOptions }
+}
+const readConfig = async (file: string) => JSON.parse(await read(file)) as TsConfig
+const writeConfig = (file: string, config: TsConfig) =>
+  write(file, `${JSON.stringify(config, null, 2)}\n`)
+await writeConfig(
+  out('config', 'tsconfig.base.json'),
+  toConsumerConfig(await readConfig(path.join(tsconfigDir, 'base.json'))),
 )
-await cp(path.join(tsconfigDir, 'base.json'), out('config', 'tsconfig.base.json'))
-const react = await read(path.join(tsconfigDir, 'react.json'))
-await write(
+await writeConfig(
   out('config', 'tsconfig.react.json'),
-  react.replace('@homestuck/tsconfig/base.json', './tsconfig.base.json'),
+  toConsumerConfig(await readConfig(path.join(tsconfigDir, 'react.json')), './tsconfig.base.json'),
 )
 
 // tokens: the DTCG source files, for tools that read design tokens directly.
-const tokensDir = path.dirname(
-  import.meta.resolve('@homestuck/tokens/color.tokens.json').replace('file://', ''),
-)
+const tokensDir = path.dirname(resolveFile('@homestuck/tokens/color.tokens.json'))
 for (const file of ['color.tokens.json', 'gradient.tokens.json', 'resolver.json']) {
   await cp(path.join(tokensDir, file), out('tokens', file))
 }

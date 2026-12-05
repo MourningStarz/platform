@@ -2,6 +2,7 @@
 /* eslint-disable no-console */
 import { execFileSync } from 'node:child_process'
 import { readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 /**
@@ -39,7 +40,7 @@ const pack = (cwd: string, destination: string) => {
   if (!tarball) throw new Error('pnpm pack printed no tarball path')
   return tarball
 }
-const tarball = pack(dist, '/tmp')
+const tarball = pack(dist, tmpdir())
 const analysis = await checkPackage(
   createPackageFromTarballData(new Uint8Array(await readFile(tarball))),
   {

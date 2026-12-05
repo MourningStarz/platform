@@ -4,6 +4,7 @@
  * private `@homestuck/*` names left in the public types.
  */
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -16,9 +17,17 @@ const bundled: Record<string, string> = {
   '@homestuck/utils/': 'utils/src/',
 }
 
+// The `typescript` dev dependency is aliased to `@typescript/typescript6` by the `typescript-compat`
+// catalog in `pnpm-workspace.yaml`, and that package provides the `tsc6` binary.
+const tsc = path.join(root, 'node_modules', '.bin', 'tsc6')
+if (!existsSync(tsc)) {
+  throw new Error(
+    `${tsc} not found. The \`typescript\` dev dependency should resolve to @typescript/typescript6 (catalog:typescript-compat); run \`pnpm install\` and check the catalog.`,
+  )
+}
 await rm(out, { force: true, recursive: true })
 execFileSync(
-  path.join(root, 'node_modules', '.bin', 'tsc6'),
+  tsc,
   [
     '-p',
     'tsconfig.build.json',

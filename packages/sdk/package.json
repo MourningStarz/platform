@@ -10,7 +10,6 @@
   ],
   "exports": {
     "./config/*": "./dist/config/*",
-    "./styles/all.css": "./dist/styles/all.css",
     "./styles/*.css": "./dist/styles/*.css",
     "./tokens/*.json": "./dist/tokens/*.json",
     "./types": {
@@ -30,7 +29,7 @@
     "api:check": "tsx scripts/api-report.ts --check",
     "api:update": "tsx scripts/api-report.ts",
     "build": "tsx scripts/emit-dts.ts && vp pack && tsx scripts/build-assets.ts && tsx scripts/build-ui-css.ts && tsx scripts/write-manifest.ts",
-    "check:package": "tsx scripts/check-package.ts",
+    "check:package": "tsx scripts/check-package.ts && tsx scripts/check-dist.ts",
     "clean": "rm -rf .dts .turbo dist node_modules",
     "format": "vp fmt",
     "lint": "vp lint",
@@ -69,7 +68,7 @@
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "react": "catalog:",
-    "react-dom": "catalog:"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

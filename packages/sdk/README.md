@@ -107,7 +107,7 @@ import { StyleSheet } from '@homestuck/sdk/ui'
 | `@homestuck/sdk/styles/theme-shadcn.css` | Opt-in shadcn theme, applies under `data-theme="shadcn"`                            |
 | `@homestuck/sdk/styles/base.css`         | Base defaults (`interpolate-size`, etc.), in `@layer base`                          |
 | `@homestuck/sdk/styles/tailwind.css`     | Tailwind v4 theme mapping, variants and animations                                  |
-| `@homestuck/sdk/config/tsconfig.*.json`  | TypeScript configs to extend                                                        |
+| `@homestuck/sdk/config/tsconfig.*.json`  | TypeScript configs to extend (set your own `include`, `exclude`, `types`)           |
 
 Layer order the SDK uses: `reset, tokens, base, theme, components, effects, page, overrides`. Your
 own CSS in `page` or `overrides` always wins.
@@ -124,6 +124,10 @@ pnpm --filter @homestuck/sdk api:check      # fails if api/sdk.api.d.ts is stale
 pnpm --filter @homestuck/sdk api:update     # regenerate api/sdk.api.d.ts
 pnpm --filter @homestuck/sdk test:example   # tarball install + plain and Tailwind builds
 ```
+
+Publishing is off while `"private": true` in `package.json`; the published manifest in `dist/` keeps
+that flag, so `pnpm publish dist` refuses. Set it to `false` only after the registry, scope and
+provenance steps in the steering file are done.
 
 The SDK bundles the private workspace packages (`ui`, `utils`, `types`, `styles`, `tokens`), so only
 `@homestuck/sdk` is published. Private package names don't appear in the published JS or `.d.ts`.
