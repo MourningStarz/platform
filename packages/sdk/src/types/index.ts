@@ -1,2 +1,10 @@
-export type * from '@homestuck/types'
-export type * from '../internal/css'
+export type {
+  CamelCase,
+  DeepPartial,
+  ExcludeNull,
+  KebabCase,
+  LooseAutocomplete,
+  PascalCase,
+  Prettify,
+} from '@homestuck/types'
+export type { CSSCustomProperty, CSSProperties, CSSSelector, CSSStyleSheet } from '../internal/css'

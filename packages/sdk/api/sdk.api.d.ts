@@ -153,6 +153,9 @@ type ToSafeStyleSheetOptions = {
  * close the style element, break out of a declaration, add rules, or load resources. Empty and
  * `undefined` values are skipped so they don't override defaults with an empty value. Custom
  * property names (`--name`) are kept as written; other property names are converted to kebab case.
+ * A number is written as is for custom properties, `0`, and properties that take plain numbers
+ * (such as `opacity` and `z-index`); for any other property it is dropped, because CSS needs a
+ * unit.
  *
  * @example
  *   toSafeStyleSheet({ ':root': { '--background': '#ff0000' } }) // ':root {\n  --background: #ff0000;\n}'
@@ -161,6 +164,7 @@ type ToSafeStyleSheetOptions = {
  * @param options Layer, nesting limit and rejection callback.
  * @returns {string} CSS text, or an empty string when nothing is safe to write.
  * @throws {TypeError} When `options.layer` is not a valid layer name.
+ * @beta The signature and the rules for what is dropped can change before 1.0.
  */
 declare const toSafeStyleSheet: (
   value: CSSSelector | null | undefined,

@@ -1,6 +1,6 @@
 import type { CSSSelector } from './css'
 
-import { toKebabCase } from '@homestuck/utils/toKebabCase'
+import { toKebab } from './toKebab'
 
 /**
  * A declaration or rule that was dropped because it could not be written safely.
@@ -198,7 +198,32 @@ const isSafeSelector = (selector: string) =>
   isBalanced(selector) &&
   (SELECTOR.test(selector) || AT_RULE.test(selector))
 
-const toPropertyName = (key: string) => (key.startsWith('--') ? key : toKebabCase(key))
+const toPropertyName = (key: string) => (key.startsWith('--') ? key : toKebab(key))
+
+/**
+ * Properties where a bare number is valid CSS. Any other standard property needs a unit, so a
+ * number there is dropped instead of written as an invalid declaration (`width: 100;`). Custom
+ * properties and `0` are always allowed.
+ */
+const UNITLESS_PROPERTIES = new Set([
+  'animation-iteration-count',
+  'aspect-ratio',
+  'column-count',
+  'fill-opacity',
+  'flex',
+  'flex-grow',
+  'flex-shrink',
+  'font-weight',
+  'line-height',
+  'opacity',
+  'order',
+  'orphans',
+  'scale',
+  'stroke-opacity',
+  'widows',
+  'z-index',
+  'zoom',
+])
 
 const isSafePropertyName = (name: string) =>
   CUSTOM_PROPERTY.test(name) || STANDARD_PROPERTY.test(name)
@@ -206,10 +231,17 @@ const isSafePropertyName = (name: string) =>
 /**
  * Returns the value as CSS text, or a reason it can't be written.
  */
-const toValue = (value: unknown): { css: string } | { reason: string } | undefined => {
+const toValue = (
+  value: unknown,
+  property: string,
+): { css: string } | { reason: string } | undefined => {
   if (value === undefined || value === null) return undefined
   if (typeof value === 'number') {
-    return Number.isFinite(value) ? { css: String(value) } : { reason: 'Number is not finite' }
+    if (!Number.isFinite(value)) return { reason: 'Number is not finite' }
+    if (value !== 0 && !property.startsWith('--') && !UNITLESS_PROPERTIES.has(property)) {
+      return { reason: `Number needs a unit; pass a string such as '${String(value)}px'` }
+    }
+    return { css: String(value) }
   }
   if (typeof value !== 'string') return { reason: 'Value is not a string or number' }
   const trimmed = value.trim()
@@ -235,6 +267,9 @@ const isRuleBody = (value: unknown): value is CSSSelector =>
  * close the style element, break out of a declaration, add rules, or load resources. Empty and
  * `undefined` values are skipped so they don't override defaults with an empty value. Custom
  * property names (`--name`) are kept as written; other property names are converted to kebab case.
+ * A number is written as is for custom properties, `0`, and properties that take plain numbers
+ * (such as `opacity` and `z-index`); for any other property it is dropped, because CSS needs a
+ * unit.
  *
  * @example
  *   toSafeStyleSheet({ ':root': { '--background': '#ff0000' } }) // ':root {\n  --background: #ff0000;\n}'
@@ -243,6 +278,7 @@ const isRuleBody = (value: unknown): value is CSSSelector =>
  * @param options Layer, nesting limit and rejection callback.
  * @returns {string} CSS text, or an empty string when nothing is safe to write.
  * @throws {TypeError} When `options.layer` is not a valid layer name.
+ * @beta The signature and the rules for what is dropped can change before 1.0.
  */
 export const toSafeStyleSheet = (
   value: CSSSelector | null | undefined,
@@ -284,7 +320,7 @@ export const toSafeStyleSheet = (
           reject({ property: key, reason: 'Property name is not allowed', selector })
           continue
         }
-        const result = toValue(entry)
+        const result = toValue(entry, property)
         if (!result) continue
         if ('reason' in result) {
           reject({ property, reason: result.reason, selector })

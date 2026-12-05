@@ -128,6 +128,32 @@ describe('toSafeStyleSheet', () => {
     expect(rejections).toHaveLength(2)
   })
 
+  it('writes plain numbers only where CSS accepts them', () => {
+    const { onReject, rejections } = collect()
+    const css = toSafeStyleSheet(
+      {
+        '.a': { '--n': 3, margin: 0, opacity: 0.5, width: 100, zIndex: 2 },
+      },
+      { onReject },
+    )
+    expect(css).toBe('.a {\n  --n: 3;\n  margin: 0;\n  opacity: 0.5;\n  z-index: 2;\n}')
+    expect(rejections).toHaveLength(1)
+    expect(rejections[0]?.property).toBe('width')
+    expect(rejections[0]?.reason).toBe("Number needs a unit; pass a string such as '100px'")
+  })
+
+  it('keeps a number with a unit when it is passed as a string', () => {
+    expect(toSafeStyleSheet({ '.a': { width: '100px' } })).toBe('.a {\n  width: 100px;\n}')
+  })
+
+  it('writes vendor-prefixed property names the way CSS spells them', () => {
+    expect(
+      toSafeStyleSheet({
+        '.a': { WebkitTransition: 'none', backgroundColor: 'red', msTransform: 'none' },
+      }),
+    ).toBe('.a {\n  -webkit-transition: none;\n  background-color: red;\n  -ms-transform: none;\n}')
+  })
+
   it('stops at the nesting limit', () => {
     const { onReject, rejections } = collect()
     expect(toSafeStyleSheet({ a: { b: { '--x': '1' } } }, { maxDepth: 1, onReject })).toBe('')
