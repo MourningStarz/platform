@@ -4,8 +4,8 @@
  * private `@homestuck/*` names left in the public types.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { readdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -46,16 +46,17 @@ const files = all.filter((file) => file.endsWith('.d.ts'))
 
 for (const file of files) {
   const full = path.join(out, file)
-  const source = await readFile(full, 'utf8')
+  const source = readFileSync(full, 'utf8')
   const rewritten = source.replaceAll(/from '(@homestuck\/[^']+)'/g, (match, specifier: string) => {
-    const prefix = Object.keys(bundled).find(
-      (key) => specifier === key || specifier.startsWith(key),
-    )
+    // Longest matching prefix wins, so the map's key order doesn't matter.
+    const [prefix] = Object.keys(bundled)
+      .filter((key) => specifier === key || specifier.startsWith(key))
+      .toSorted((a, b) => b.length - a.length)
     if (!prefix) return match
     const target = path.join(out, `${bundled[prefix] ?? ''}${specifier.slice(prefix.length)}`)
     let relative = path.relative(path.dirname(full), target)
     if (!relative.startsWith('.')) relative = `./${relative}`
     return `from '${relative}'`
   })
-  if (rewritten !== source) await writeFile(full, rewritten)
+  if (rewritten !== source) writeFileSync(full, rewritten)
 }

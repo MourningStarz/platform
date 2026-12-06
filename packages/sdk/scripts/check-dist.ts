@@ -10,8 +10,11 @@
  *   values resolved from whatever happens to be installed.
  * - The prebuilt CSS and the `/ui` bundle stay under a size budget.
  */
-import { readdir, readFile, stat } from 'node:fs/promises'
+import { readFileSync, statSync } from 'node:fs'
+import { readdir } from 'node:fs/promises'
 import path from 'node:path'
+
+import { readJson } from './read-json'
 
 const root = path.resolve(import.meta.dirname, '..')
 const dist = path.join(root, 'dist')
@@ -50,16 +53,16 @@ const cssFiles = async (dir: string): Promise<string[]> => {
 // everything that is read, otherwise a mismatch in one theme hides behind the other.
 const all = [...(await cssFiles(path.join(dist, 'styles'))), path.join(dist, 'ui.css')]
 const isTheme = (file: string) => /styles[\\/]theme(?:-[\w-]+)?\.css$/.test(file)
-const declared = async (file: string) => {
-  const css = await readFile(file, 'utf8')
+const declared = (file: string) => {
+  const css = readFileSync(file, 'utf8')
   return new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map(([, name = '']) => name))
 }
 const shared = new Set<string>()
 for (const file of all.filter((f) => !isTheme(f)))
-  for (const name of await declared(file)) shared.add(name)
+  for (const name of declared(file)) shared.add(name)
 const used = new Map<string, string>()
 for (const file of all) {
-  const css = await readFile(file, 'utf8')
+  const css = readFileSync(file, 'utf8')
   for (const match of css.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) {
     const [, name = ''] = match
     if (!used.has(name)) used.set(name, path.relative(dist, file))
@@ -70,7 +73,7 @@ if (themes.length === 0) problems.push('no theme files found in dist/styles')
 const everDefined = new Set(shared)
 for (const theme of themes) {
   const themeName = path.relative(dist, theme)
-  const defined = new Set([...shared, ...(await declared(theme))])
+  const defined = new Set([...shared, ...declared(theme)])
   for (const name of defined) everDefined.add(name)
   for (const [name, file] of used) {
     // `--tw-*` are Tailwind's internal variables, set on the elements that use them.
@@ -88,7 +91,7 @@ for (const name of Object.keys(KNOWN_UNDEFINED)) {
 // otherwise `class="dark"` changes nothing for that theme.
 const CORE_DARK = ['--background', '--foreground', '--primary', '--primary-foreground']
 for (const theme of themes) {
-  const css = await readFile(theme, 'utf8')
+  const css = readFileSync(theme, 'utf8')
   const dark = /&\.dark\s*\{([^}]*)\}/.exec(css)?.[1]
   const themeName = path.relative(dist, theme)
   if (dark === undefined) {
@@ -103,9 +106,9 @@ for (const theme of themes) {
 
 // 2. Published manifest
 type Manifest = { peerDependencies?: Record<string, string>; private?: boolean }
-const readManifest = async (file: string) => JSON.parse(await readFile(file, 'utf8')) as Manifest
-const source = await readManifest(path.join(root, 'package.json'))
-const published = await readManifest(path.join(dist, 'package.json'))
+const readManifest = (file: string) => readJson<Manifest>(file)
+const source = readManifest(path.join(root, 'package.json'))
+const published = readManifest(path.join(dist, 'package.json'))
 for (const [name, range] of Object.entries(source.peerDependencies ?? {})) {
   if (/^(?:catalog|workspace):/.test(range)) {
     problems.push(`peer ${name} is "${range}"; write a real range such as "^19.0.0"`)
@@ -124,7 +127,7 @@ if (published.private !== source.private) {
 
 // 3. Size budget
 for (const [file, budget] of Object.entries(BUDGET_KB)) {
-  const { size } = await stat(path.join(dist, file))
+  const { size } = statSync(path.join(dist, file))
   const kb = size / 1024
   if (kb > budget)
     problems.push(`${file} is ${kb.toFixed(1)} kB, over the ${String(budget)} kB budget`)

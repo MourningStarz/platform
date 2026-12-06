@@ -14,11 +14,10 @@ import { problemKindInfo } from '@arethetypeswrong/core/problems'
 import { publint } from 'publint'
 import { formatMessage } from 'publint/utils'
 
+import { readJson } from './read-json'
+
 const root = path.resolve(import.meta.dirname, '..')
-const pkg = JSON.parse(await readFile(path.join(root, 'dist', 'package.json'), 'utf8')) as Record<
-  string,
-  unknown
->
+const pkg = readJson<Record<string, unknown>>(path.join(root, 'dist', 'package.json'))
 let failed = false
 
 const dist = path.join(root, 'dist')

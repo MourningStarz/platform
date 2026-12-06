@@ -5,9 +5,12 @@
  * `build`.
  */
 import { execFileSync } from 'node:child_process'
-import { cp, mkdtemp, readFile, rename, writeFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
+import { cp, mkdtemp, rename, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+
+import { readJson } from './read-json'
 
 const root = path.resolve(import.meta.dirname, '..')
 const work = await mkdtemp(path.join(tmpdir(), 'homestuck-sdk-example-'))
@@ -48,9 +51,9 @@ const forbidden = {
 }
 for (const name of ['tsconfig.base.json', 'tsconfig.react.json']) {
   const file = path.join(example, 'node_modules', '@homestuck', 'sdk', 'config', name)
-  const config = JSON.parse(await readFile(file, 'utf8')) as {
-    compilerOptions?: Record<string, unknown>
-  } & Record<string, unknown>
+  const config = readJson<{ compilerOptions?: Record<string, unknown> } & Record<string, unknown>>(
+    file,
+  )
   const leaked = [
     ...forbidden.root.filter((key) => key in config),
     ...forbidden.compilerOptions.filter((key) => key in (config.compilerOptions ?? {})),
@@ -64,10 +67,10 @@ run('pnpm', ['exec', 'tsc', '-p', 'tsconfig.preset-check.json', '--noEmit'], exa
 run('pnpm', ['run', 'build'], example)
 
 for (const name of ['plain', 'tailwind']) {
-  const html = await readFile(path.join(example, 'dist', `${name}.html`), 'utf8')
+  const html = readFileSync(path.join(example, 'dist', `${name}.html`), 'utf8')
   const css = /href="([^"]+\.css)"/.exec(html)?.[1]
   if (!css) throw new Error(`${name}: no stylesheet in the build`)
-  const content = await readFile(path.join(example, 'dist', css), 'utf8')
+  const content = readFileSync(path.join(example, 'dist', css), 'utf8')
   for (const needle of ['--color-john', '.inline-flex', '@layer reset']) {
     if (!content.includes(needle)) throw new Error(`${name}: ${needle} missing from ${css}`)
   }
@@ -82,18 +85,16 @@ await cp(path.join(root, 'starter'), path.join(work, 'starter'), {
 })
 const starter = path.join(work, 'starter')
 const manifestFile = path.join(starter, 'package.json')
-const manifest = JSON.parse(await readFile(manifestFile, 'utf8')) as {
-  dependencies: Record<string, string>
-}
+const manifest = readJson<{ dependencies: Record<string, string> }>(manifestFile)
 manifest.dependencies['@homestuck/sdk'] = 'file:../sdk.tgz'
 await writeFile(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`)
 run('pnpm', ['install', '--ignore-workspace'], starter)
 run('pnpm', ['run', 'build'], starter)
 
-const starterHtml = await readFile(path.join(starter, 'dist', 'index.html'), 'utf8')
+const starterHtml = readFileSync(path.join(starter, 'dist', 'index.html'), 'utf8')
 const starterCss = /href="([^"]+\.css)"/.exec(starterHtml)?.[1]
 if (!starterCss) throw new Error('starter: no stylesheet in the build')
-const starterContent = await readFile(path.join(starter, 'dist', starterCss), 'utf8')
+const starterContent = readFileSync(path.join(starter, 'dist', starterCss), 'utf8')
 for (const needle of ['@layer reset', '--primary:', '.dark', '@layer page']) {
   if (!starterContent.includes(needle))
     throw new Error(`starter: ${needle} missing from ${starterCss}`)

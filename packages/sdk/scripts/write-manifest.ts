@@ -4,8 +4,10 @@
  * published one has real version ranges, no dev dependencies and paths relative to `dist/`. Publish
  * from `dist/` (`pnpm publish dist`) once `private` is `false` in the workspace manifest.
  */
-import { copyFile, readFile, writeFile } from 'node:fs/promises'
+import { copyFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+
+import { readJson } from './read-json'
 
 type Exports = string | { [key: string]: Exports }
 type Manifest = {
@@ -22,28 +24,25 @@ type Manifest = {
 }
 
 const root = path.resolve(import.meta.dirname, '..')
-const readJson = async <T>(file: string) => JSON.parse(await readFile(file, 'utf8')) as T
-const pkg = await readJson<Manifest>(path.join(root, 'package.json'))
+const pkg = readJson<Manifest>(path.join(root, 'package.json'))
 
-const resolve = async (deps: Record<string, string> = {}) => {
-  const entries = await Promise.all(
-    Object.entries(deps).map(async ([name, range]) => {
+const resolve = (deps: Record<string, string> = {}): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(deps).map(([name, range]): [string, string] => {
       if (!range.startsWith('catalog:') && !range.startsWith('workspace:')) return [name, range]
-      const installed = await readJson<{ version: string }>(
+      const installed = readJson<{ version: string }>(
         path.join(root, 'node_modules', name, 'package.json'),
       )
       return [name, `^${installed.version}`]
     }),
   )
-  return Object.fromEntries(entries) as Record<string, string>
-}
 const strip = (value: Exports): Exports =>
   typeof value === 'string'
     ? value.replace('./dist/', './')
     : Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, strip(inner)]))
 
 const published = {
-  dependencies: await resolve(pkg.dependencies),
+  dependencies: resolve(pkg.dependencies),
   description: pkg.description,
   exports: strip(pkg.exports),
   license: pkg.license,
@@ -64,7 +63,7 @@ const published = {
   version: pkg.version,
 }
 
-await writeFile(path.join(root, 'dist', 'package.json'), `${JSON.stringify(published, null, 2)}\n`)
+writeFileSync(path.join(root, 'dist', 'package.json'), `${JSON.stringify(published, null, 2)}\n`)
 for (const file of ['README.md', 'LICENSE']) {
-  await copyFile(path.join(root, file), path.join(root, 'dist', file))
+  copyFileSync(path.join(root, file), path.join(root, 'dist', file))
 }
