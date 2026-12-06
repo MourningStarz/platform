@@ -1,0 +1,8 @@
+{
+  "extends": "@homestuck/sdk/config/tsconfig.react.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["vite/client"]
+  },
+  "include": ["src"]
+}

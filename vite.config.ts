@@ -7,6 +7,13 @@ export default defineConfig({
   fmt: oxfmtConfig,
   lint: {
     ...oxlintConfig,
+    // Generated API report, and the example and starter apps, which install their own dependencies.
+    ignorePatterns: [
+      ...(oxlintConfig.ignorePatterns ?? []),
+      'packages/sdk/api/',
+      'packages/sdk/example/',
+      'packages/sdk/starter/',
+    ],
     options: { reportUnusedDisableDirectives: 'warn', typeAware: true, typeCheck: true },
   },
   run: {

@@ -1,0 +1,74 @@
+{
+  "name": "@homestuck/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build sites, front ends and integrations on the Homestuck platform: design tokens, styles, UI components, utilities and types in one package.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./config/*": "./dist/config/*",
+    "./styles/*.css": "./dist/styles/*.css",
+    "./tokens/*.json": "./dist/tokens/*.json",
+    "./types": {
+      "types": "./dist/types/index.d.ts"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "default": "./dist/ui/index.js"
+    },
+    "./ui.css": "./dist/ui.css",
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "default": "./dist/utils/index.js"
+    }
+  },
+  "scripts": {
+    "api:check": "tsx scripts/api-report.ts --check",
+    "api:update": "tsx scripts/api-report.ts",
+    "build": "tsx scripts/emit-dts.ts && vp pack && tsx scripts/build-assets.ts && tsx scripts/build-ui-css.ts && tsx scripts/write-manifest.ts",
+    "check:package": "tsx scripts/check-package.ts && tsx scripts/check-dist.ts",
+    "clean": "rm -rf .dts .turbo dist node_modules",
+    "format": "vp fmt",
+    "lint": "vp lint",
+    "test": "vp test run",
+    "test:example": "tsx scripts/test-example.ts",
+    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.0",
+    "inflection": "^3.0.2",
+    "lucide-react": "catalog:",
+    "next-themes": "^0.4.6",
+    "tw-animate-css": "catalog:"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
+    "@homestuck/styles": "workspace:^",
+    "@homestuck/tokens": "workspace:^",
+    "@homestuck/tsconfig": "workspace:^",
+    "@homestuck/types": "workspace:^",
+    "@homestuck/ui": "workspace:^",
+    "@homestuck/utils": "workspace:^",
+    "@homestuck/vitest-config": "workspace:^",
+    "@tailwindcss/node": "^4.3.3",
+    "@tailwindcss/oxide": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "publint": "^0.3.25",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:typescript-compat",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

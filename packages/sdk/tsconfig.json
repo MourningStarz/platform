@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.json"
+  },
+  "exclude": ["node_modules", "dist"],
+  "extends": "@homestuck/tsconfig/react.json",
+  "include": ["src/**/*", "scripts/**/*", "*.ts"]
+}

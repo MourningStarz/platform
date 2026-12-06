@@ -1,0 +1,18 @@
+/* One import: design tokens, the default theme, base styles and the CSS for every SDK component. */
+@import '@homestuck/sdk/styles/all.css';
+
+/*
+ * Your own styles. Put them in the `page` layer (or `overrides`) and they win over the SDK's layers
+ * without needing more specific selectors.
+ */
+@layer page {
+  main {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 40rem;
+    margin: 4rem auto;
+    padding: 0 1rem;
+    font-family: system-ui, sans-serif;
+  }
+}

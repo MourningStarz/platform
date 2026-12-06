@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "..",
+    "incremental": false,
+    "jsx": "react-jsx"
+  },
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "../*/src/**/*.test.ts"],
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*", "../types/src/**/*", "../ui/src/**/*", "../utils/src/**/*"]
+}

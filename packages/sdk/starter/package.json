@@ -1,0 +1,24 @@
+{
+  "name": "homestuck-sdk-starter",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A minimal app on @homestuck/sdk. Copy this folder to start a project.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@homestuck/sdk": "^0.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.0"
+  }
+}
