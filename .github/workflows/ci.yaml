@@ -41,6 +41,13 @@ jobs:
 
       - name: Vite+ check
         run: vp check
+      - name: Build and test
+        run: pnpm turbo run build test --filter=@homestuck/sdk...
+      - name: SDK package checks
+        run: |
+          pnpm --filter @homestuck/sdk run check:package
+          pnpm --filter @homestuck/sdk run api:check
+          pnpm --filter @homestuck/sdk run test:example
 
       - name: Save Vite+ task cache
         if: success()
