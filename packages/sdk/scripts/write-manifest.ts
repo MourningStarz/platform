@@ -17,6 +17,7 @@ type Manifest = {
   license: string
   name: string
   peerDependencies?: Record<string, string>
+  peerDependenciesMeta?: Record<string, { optional?: boolean }>
   private?: boolean
   sideEffects: string[]
   type: string
@@ -50,6 +51,8 @@ const published = {
   // Peer ranges are written by hand in `package.json` and copied as they are. Resolving them from
   // the installed version would pin consumers to the newest React the workspace happens to use.
   peerDependencies: pkg.peerDependencies,
+  // React is only needed for `/ui`; styles, tokens, utils and types work without it.
+  peerDependenciesMeta: pkg.peerDependenciesMeta,
   // Copied from the workspace manifest so `pnpm publish dist` refuses while the package is private.
   // Publishing is enabled by setting `"private": false` in `package.json`.
   private: pkg.private,

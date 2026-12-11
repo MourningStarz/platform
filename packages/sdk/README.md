@@ -6,12 +6,19 @@ Build sites, front ends and integrations on the Homestuck platform.
 
 ## Install
 
+Not on npm yet. Until it is, build the package and install the tarball:
+
 ```sh
-npm install @homestuck/sdk
+pnpm --filter @homestuck/sdk build
+cd packages/sdk/dist && pnpm pack
+# in your project:
+npm install /path/to/homestuck-sdk-0.1.0.tgz
 ```
 
-Peer dependencies: `react` and `react-dom` ≥ 19. If you only use styles or utilities, you don't need
-them.
+Once it's published, this becomes `npm install @homestuck/sdk`.
+
+`react` and `react-dom` (19 or later) are optional peer dependencies: `/ui` needs them, styles,
+tokens, utilities and types don't.
 
 ## Getting started
 

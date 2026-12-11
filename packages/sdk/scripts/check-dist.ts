@@ -8,9 +8,12 @@
  *   mismatch such as `--chart1` against `--chart-1` leaves components with no color.
  * - The published `peerDependencies` and `private` flag are the ones in the workspace manifest, not
  *   values resolved from whatever happens to be installed.
+ * - React is an optional peer: only `/ui` needs it.
+ * - Nothing published imports or depends on `next`, `payload` or `@payloadcms/*`. The SDK has to work
+ *   outside Next.js; a shared package that starts importing them would otherwise be bundled in.
  * - The prebuilt CSS and the `/ui` bundle stay under a size budget.
  */
-import { readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -105,7 +108,12 @@ for (const theme of themes) {
 }
 
 // 2. Published manifest
-type Manifest = { peerDependencies?: Record<string, string>; private?: boolean }
+type Manifest = {
+  dependencies?: Record<string, string>
+  peerDependencies?: Record<string, string>
+  peerDependenciesMeta?: Record<string, { optional?: boolean }>
+  private?: boolean
+}
 const readManifest = (file: string) => readJson<Manifest>(file)
 const source = readManifest(path.join(root, 'package.json'))
 const published = readManifest(path.join(dist, 'package.json'))
@@ -119,6 +127,33 @@ for (const [name, range] of Object.entries(source.peerDependencies ?? {})) {
     )
   }
 }
+for (const name of Object.keys(source.peerDependencies ?? {})) {
+  if (published.peerDependenciesMeta?.[name]?.optional !== true) {
+    problems.push(`peer ${name} is not optional in dist/package.json; only /ui needs it`)
+  }
+}
+
+// Framework code must not reach the published package.
+const FRAMEWORK = /^(?:next|payload|@payloadcms\/[\w.-]+)(?:\/|$)/
+for (const field of ['dependencies', 'peerDependencies'] as const) {
+  for (const name of Object.keys(published[field] ?? {})) {
+    if (FRAMEWORK.test(name)) problems.push(`dist/package.json lists ${name} in ${field}`)
+  }
+}
+const code = readdirSync(dist, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile() && /\.(?:js|d\.ts)$/.test(entry.name))
+  .map((entry) => path.join(entry.parentPath, entry.name))
+for (const file of code) {
+  const text = readFileSync(file, 'utf8')
+  for (const [, specifier = ''] of text.matchAll(
+    /\b(?:from|import)\s*(?:\(\s*)?['"]([^'"]+)['"]/g,
+  )) {
+    if (FRAMEWORK.test(specifier)) {
+      problems.push(`${path.relative(dist, file)} imports ${specifier}`)
+    }
+  }
+}
+
 if (published.private !== source.private) {
   problems.push(
     `private is ${String(published.private)} in dist/package.json, ${String(source.private)} in package.json`,
