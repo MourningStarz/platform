@@ -197,7 +197,6 @@ export type {
   Prettify,
 }
 
-import { useTheme } from 'next-themes'
 import { Dispatch, RefObject, SetStateAction, useEffect } from 'react'
 
 import { Button as Button$1 } from '@base-ui/react/button'
@@ -332,15 +331,7 @@ declare function StyleSheet({
   onReject,
   ...props
 }: StyleSheetProps): import('react').JSX.Element | null
-export {
-  Button,
-  Spinner,
-  StyleSheet,
-  type StyleSheetProps,
-  buttonVariants,
-  useEventListener,
-  useTheme,
-}
+export { Button, Spinner, StyleSheet, type StyleSheetProps, buttonVariants, useEventListener }
 
 // utils/index.d.ts
 import { i as KebabCase, o as PascalCase, t as CamelCase } from '../common.js'

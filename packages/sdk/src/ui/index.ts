@@ -7,6 +7,5 @@ export { useIsomorphicLayoutEffect } from '@homestuck/ui/hooks/useIsomorphicLayo
 export { useLocalStorage } from '@homestuck/ui/hooks/useLocalStorage'
 export { useIsMobile } from '@homestuck/ui/hooks/useMobile'
 export { useMounted } from '@homestuck/ui/hooks/useMounted'
-export { useTheme } from '@homestuck/ui/hooks/useTheme'
 export { StyleSheet } from './style-sheet'
 export type { StyleSheetProps } from './style-sheet'
