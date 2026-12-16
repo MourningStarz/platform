@@ -6,6 +6,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { readdir, rm } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -19,7 +20,9 @@ const bundled: Record<string, string> = {
 
 // The `typescript` dev dependency is aliased to `@typescript/typescript6` by the `typescript-compat`
 // catalog in `pnpm-workspace.yaml`, and that package provides the `tsc6` binary.
-const tsc = path.join(root, 'node_modules', '.bin', 'tsc6')
+// Run the bin's JS file with Node: `node_modules/.bin/tsc6` is a shell shim that Windows can't execute.
+const tsPackage = createRequire(path.join(root, 'package.json')).resolve('typescript/package.json')
+const tsc = path.join(path.dirname(tsPackage), 'bin', 'tsc6')
 if (!existsSync(tsc)) {
   throw new Error(
     `${tsc} not found. The \`typescript\` dev dependency should resolve to @typescript/typescript6 (catalog:typescript-compat); run \`pnpm install\` and check the catalog.`,
@@ -27,8 +30,9 @@ if (!existsSync(tsc)) {
 }
 await rm(out, { force: true, recursive: true })
 execFileSync(
-  tsc,
+  process.execPath,
   [
+    tsc,
     '-p',
     'tsconfig.build.json',
     '--declaration',
@@ -54,7 +58,8 @@ for (const file of files) {
       .toSorted((a, b) => b.length - a.length)
     if (!prefix) return match
     const target = path.join(out, `${bundled[prefix] ?? ''}${specifier.slice(prefix.length)}`)
-    let relative = path.relative(path.dirname(full), target)
+    // Import specifiers use `/` on every OS; `path.relative` returns `\` on Windows.
+    let relative = path.relative(path.dirname(full), target).replaceAll(path.sep, '/')
     if (!relative.startsWith('.')) relative = `./${relative}`
     return `from '${relative}'`
   })

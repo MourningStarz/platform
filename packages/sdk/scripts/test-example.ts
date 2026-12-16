@@ -4,24 +4,23 @@
  * the closest check to a real install: no workspace links, only what is published. Run after
  * `build`.
  */
-import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { cp, mkdtemp, rename, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+import { pnpm } from './pnpm'
 import { readJson } from './read-json'
 
 const root = path.resolve(import.meta.dirname, '..')
 const work = await mkdtemp(path.join(tmpdir(), 'homestuck-sdk-example-'))
-const run = (command: string, args: string[], cwd: string) =>
-  execFileSync(command, args, { cwd, stdio: 'inherit' })
+const run = (args: string[], cwd: string) => pnpm(args, { cwd, stdio: 'inherit' })
 
 /**
  * Runs `pnpm pack` in `cwd` and returns the tarball path it prints last.
  */
 const pack = (cwd: string, destination: string) => {
-  const lines = execFileSync('pnpm', ['pack', '--pack-destination', destination], { cwd })
+  const lines = pnpm(['pack', '--pack-destination', destination], { cwd })
     .toString()
     .trim()
     .split('\n')
@@ -40,7 +39,7 @@ const example = path.join(work, 'example')
 // No `minimum-release-age` override: the example install follows pnpm's default supply-chain
 // policy, like a consumer's. If a direct dependency in `example/package.json` is too new, pin an
 // older version there.
-run('pnpm', ['install', '--ignore-workspace'], example)
+run(['install', '--ignore-workspace'], example)
 
 // The shipped tsconfig presets must not carry settings that only work inside the workspace:
 // `include` and `exclude` resolve against the preset's folder in `node_modules`, build-info
@@ -62,9 +61,9 @@ for (const name of ['tsconfig.base.json', 'tsconfig.react.json']) {
     throw new Error(`${name}: the shipped preset must not set ${leaked.join(', ')}`)
 }
 // A consumer config that extends the preset and sets no `include` type-checks its own files.
-run('pnpm', ['exec', 'tsc', '-p', 'tsconfig.preset-check.json', '--noEmit'], example)
+run(['exec', 'tsc', '-p', 'tsconfig.preset-check.json', '--noEmit'], example)
 
-run('pnpm', ['run', 'build'], example)
+run(['run', 'build'], example)
 
 for (const name of ['plain', 'tailwind']) {
   const html = readFileSync(path.join(example, 'dist', `${name}.html`), 'utf8')
@@ -88,8 +87,8 @@ const manifestFile = path.join(starter, 'package.json')
 const manifest = readJson<{ dependencies: Record<string, string> }>(manifestFile)
 manifest.dependencies['@homestuck/sdk'] = 'file:../sdk.tgz'
 await writeFile(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`)
-run('pnpm', ['install', '--ignore-workspace'], starter)
-run('pnpm', ['run', 'build'], starter)
+run(['install', '--ignore-workspace'], starter)
+run(['run', 'build'], starter)
 
 const starterHtml = readFileSync(path.join(starter, 'dist', 'index.html'), 'utf8')
 const starterCss = /href="([^"]+\.css)"/.exec(starterHtml)?.[1]

@@ -1,6 +1,5 @@
 /* eslint-disable unicorn/no-process-exit */
 /* eslint-disable no-console */
-import { execFileSync } from 'node:child_process'
 import { readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -14,6 +13,7 @@ import { problemKindInfo } from '@arethetypeswrong/core/problems'
 import { publint } from 'publint'
 import { formatMessage } from 'publint/utils'
 
+import { pnpm } from './pnpm'
 import { readJson } from './read-json'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -31,7 +31,7 @@ for (const message of lint.messages) {
  * Runs `pnpm pack` in `cwd` and returns the tarball path it prints last.
  */
 const pack = (cwd: string, destination: string) => {
-  const lines = execFileSync('pnpm', ['pack', '--pack-destination', destination], { cwd })
+  const lines = pnpm(['pack', '--pack-destination', destination], { cwd })
     .toString()
     .trim()
     .split('\n')
