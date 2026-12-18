@@ -60,10 +60,6 @@
     "typecheck": {
       "dependsOn": ["^topo"],
       "outputs": ["node_modules/.cache/tsbuildinfo.json"]
-    },
-    "test": {
-      "dependsOn": ["^topo"],
-      "outputs": ["coverage/**"]
     }
   },
   "ui": "tui"

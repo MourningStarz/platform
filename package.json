@@ -15,7 +15,6 @@
     "lint:fix": "vp lint --fix",
     "precommit": "lint-staged",
     "preinstall": "pnpm dlx only-allow pnpm",
-    "test": "turbo test",
     "typecheck": "turbo typecheck"
   },
   "devDependencies": {
@@ -26,7 +25,6 @@
     "@homestuck/oxfmt-config": "workspace:^",
     "@homestuck/oxlint-config": "workspace:^",
     "@homestuck/tsconfig": "workspace:^",
-    "@homestuck/vitest-config": "workspace:^",
     "@shadcn/lint": "catalog:",
     "@turbo/gen": "^2.11.10",
     "@types/node": "^26.6.5",

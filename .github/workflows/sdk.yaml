@@ -1,0 +1,64 @@
+name: SDK
+
+# Builds and tests @homestuck/sdk, and checks the package it produces. Runs when the SDK changes and
+# when a package the SDK bundles changes, so a change to those packages that breaks the SDK shows up
+# in that pull request.
+on:
+  pull_request:
+    branches: ['main']
+    paths:
+      - 'packages/sdk/**'
+      - 'packages/styles/**'
+      - 'packages/tokens/**'
+      - 'packages/tsconfig/**'
+      - 'packages/types/**'
+      - 'packages/ui/**'
+      - 'packages/utils/**'
+      - 'apps/design-system/src/styles/themes/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/sdk.yaml'
+  push:
+    branches: ['main']
+    paths:
+      - 'packages/sdk/**'
+      - 'packages/styles/**'
+      - 'packages/tokens/**'
+      - 'packages/tsconfig/**'
+      - 'packages/types/**'
+      - 'packages/ui/**'
+      - 'packages/utils/**'
+      - 'apps/design-system/src/styles/themes/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/sdk.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  FORCE_COLOR: 3
+
+jobs:
+  sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version: '24'
+          cache: true
+
+      - name: Build
+        run: pnpm turbo run build --filter=@homestuck/sdk...
+
+      - name: Test
+        run: pnpm --filter @homestuck/sdk run test
+
+      - name: SDK package checks
+        run: |
+          pnpm --filter @homestuck/sdk run check:package
+          pnpm --filter @homestuck/sdk run api:check
+          pnpm --filter @homestuck/sdk run test:example
