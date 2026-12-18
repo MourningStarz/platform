@@ -76,7 +76,7 @@ Or, if you use Tailwind v4, skip `all.css` and use this instead:
 
 ```ts
 import type { CSSProperties } from '@homestuck/sdk/types'
-import { toKebabCase, formatDateTime, toSafeStyleSheet } from '@homestuck/sdk/utils'
+import { toKebabCase, toSafeStyleSheet } from '@homestuck/sdk/utils'
 ```
 
 No side effects, fully tree-shakeable.
@@ -118,7 +118,7 @@ import { StyleSheet } from '@homestuck/sdk/ui'
 | `@homestuck/sdk/styles/all.css`          | Tokens + default theme + base + prebuilt component CSS. No Tailwind needed          |
 | `@homestuck/sdk/ui`                      | React components (`Button`, `Spinner`, `StyleSheet`) and hooks                      |
 | `@homestuck/sdk/ui.css`                  | Prebuilt CSS for `/ui` components only, in `@layer components`                      |
-| `@homestuck/sdk/utils`                   | String helpers, `formatDateTime`, `isObject`, `sleep`, `toSafeStyleSheet`           |
+| `@homestuck/sdk/utils`                   | String helpers, `isObject`, `sleep`, `toSafeStyleSheet`                             |
 | `@homestuck/sdk/types`                   | Shared TypeScript types, including `CSSProperties`                                  |
 | `@homestuck/sdk/tokens/*.json`           | Design tokens in DTCG format                                                        |
 | `@homestuck/sdk/styles/layers.css`       | Cascade layer declaration only                                                      |

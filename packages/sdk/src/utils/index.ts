@@ -1,4 +1,3 @@
-export { formatDateTime } from '@homestuck/utils/formatDateTime'
 export { isObject } from '@homestuck/utils/isObject'
 export { sleep } from '@homestuck/utils/sleep'
 export { toCamelCase } from '@homestuck/utils/toCamelCase'

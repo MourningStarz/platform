@@ -341,10 +341,6 @@ import {
   t as StyleSheetRejection,
 } from '../toSafeStyleSheet.js'
 /**
- * @todo Should replace this with a datetime library or temporal
- */
-export declare const formatDateTime: (timestamp: string) => string
-/**
  * Type guard to narrow an argument as an object.
  *
  * @param value The value to verify as an object.
