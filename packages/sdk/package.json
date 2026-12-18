@@ -53,7 +53,6 @@
     "@homestuck/types": "workspace:^",
     "@homestuck/ui": "workspace:^",
     "@homestuck/utils": "workspace:^",
-    "@homestuck/vitest-config": "workspace:^",
     "@tailwindcss/node": "^4.3.3",
     "@tailwindcss/oxide": "^4.3.3",
     "@types/react": "^19.3.0",

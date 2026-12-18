@@ -1,8 +1,8 @@
-import { defineNodeConfig } from '@homestuck/vitest-config/node'
+import { defineConfig } from 'vite-plus'
 
 const entries = ['types', 'ui', 'utils'] as const
 
-export default defineNodeConfig({
+export default defineConfig({
   oxc: { jsx: { runtime: 'automatic' } },
   pack: [
     {
@@ -23,5 +23,5 @@ export default defineNodeConfig({
       platform: 'neutral',
     },
   ],
-  test: { include: ['src/**/*.test.{ts,tsx}'] },
+  test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
 })
