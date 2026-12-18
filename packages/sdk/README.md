@@ -29,7 +29,7 @@ Pick the path that fits your project. Each is opt-in — import only what you ne
 
 ### Path 1 — just the styles (no framework required)
 
-One line gets you tokens, the default theme, base defaults and all pre-built component styles:
+One line gets you the default theme, base defaults and all pre-built component styles:
 
 ```css
 @import '@homestuck/sdk/styles/all.css';
@@ -45,6 +45,13 @@ and set `data-theme="shadcn"` on `<html>` (or any ancestor):
 
 `ui.css` only contains the classes the SDK's own components use. It is not a utility framework: for
 your own layout and spacing, write CSS or use Tailwind (path 2).
+
+The character color palette (295 `--color-*` variables and a gradient) is not part of `all.css`. Import it
+when you want those colors:
+
+```css
+@import '@homestuck/sdk/styles/palette.css';
+```
 
 ### Path 2 — styles with React components
 
@@ -66,7 +73,6 @@ Or, if you use Tailwind v4, skip `all.css` and use this instead:
 
 ```css
 @import 'tailwindcss';
-@import '@homestuck/sdk/styles/tokens.css';
 @import '@homestuck/sdk/styles/theme.css';
 @import '@homestuck/sdk/styles/tailwind.css';
 @source '../node_modules/@homestuck/sdk';
@@ -115,14 +121,14 @@ import { StyleSheet } from '@homestuck/sdk/ui'
 
 | Import                                   | Contents                                                                            |
 | ---------------------------------------- | ----------------------------------------------------------------------------------- |
-| `@homestuck/sdk/styles/all.css`          | Tokens + default theme + base + prebuilt component CSS. No Tailwind needed          |
+| `@homestuck/sdk/styles/all.css`          | Default theme + base + prebuilt component CSS. No Tailwind needed                   |
 | `@homestuck/sdk/ui`                      | React components (`Button`, `Spinner`, `StyleSheet`) and hooks                      |
 | `@homestuck/sdk/ui.css`                  | Prebuilt CSS for `/ui` components only, in `@layer components`                      |
 | `@homestuck/sdk/utils`                   | String helpers, `isObject`, `sleep`, `toSafeStyleSheet`                             |
 | `@homestuck/sdk/types`                   | Shared TypeScript types, including `CSSProperties`                                  |
 | `@homestuck/sdk/tokens/*.json`           | Design tokens in DTCG format                                                        |
 | `@homestuck/sdk/styles/layers.css`       | Cascade layer declaration only                                                      |
-| `@homestuck/sdk/styles/tokens.css`       | Color and gradient CSS variables, in `@layer tokens`                                |
+| `@homestuck/sdk/styles/palette.css`      | Opt-in character colors and gradient (`--color-*`), in `@layer tokens`              |
 | `@homestuck/sdk/styles/theme.css`        | Default theme (mspa): `--primary`, `--background`, `--radius`..., in `@layer theme` |
 | `@homestuck/sdk/styles/theme-shadcn.css` | Opt-in shadcn theme, applies under `data-theme="shadcn"`                            |
 | `@homestuck/sdk/styles/base.css`         | Base defaults (`interpolate-size`, etc.), in `@layer base`                          |

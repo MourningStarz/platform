@@ -1,2 +1,3 @@
-/* Without Tailwind: tokens, default theme, base defaults and prebuilt component CSS. */
+/* Without Tailwind: default theme, base defaults and prebuilt component CSS, plus the opt-in palette. */
 @import '@homestuck/sdk/styles/all.css';
+@import '@homestuck/sdk/styles/palette.css';

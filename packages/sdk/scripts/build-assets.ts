@@ -24,11 +24,12 @@ const layerOrder = '@layer reset, tokens, base, theme, components, effects, page
 // styles/layers.css: the cascade layer order shared by every entry.
 write(out('styles', 'layers.css'), `${layerOrder}\n`)
 
-// styles/tokens.css: generated color and gradient variables, inside the `tokens` layer.
+// styles/palette.css: the generated character color and gradient variables, inside the `tokens`
+// layer. Opt-in: `all.css` does not import it, and the default theme does not read these variables.
 const colors = read(path.join(stylesSrc, 'styles', 'colors.css'))
 const gradients = read(path.join(stylesSrc, 'styles', 'gradients.css'))
 write(
-  out('styles', 'tokens.css'),
+  out('styles', 'palette.css'),
   `@import './layers.css';\n@layer tokens {\n${colors}\n${gradients}\n}\n`,
 )
 
