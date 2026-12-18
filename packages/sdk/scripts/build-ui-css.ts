@@ -5,8 +5,8 @@ import path from 'node:path'
 /**
  * Builds `dist/ui.css`: every Tailwind class the `/ui` components use, compiled ahead of time for
  * consumers without Tailwind. The output sits in `@layer components`, so page CSS in later layers
- * (doc 16 order) wins. Tailwind's own layers (`theme, base, components, utilities`) nest inside
- * it.
+ * (the order declared in `layers.css`) wins. Tailwind's own layers (`theme, base, components,
+ * utilities`) nest inside it.
  */
 import { compile, optimize } from '@tailwindcss/node'
 import { Scanner } from '@tailwindcss/oxide'

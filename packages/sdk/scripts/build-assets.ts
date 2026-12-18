@@ -51,7 +51,7 @@ for (const [name, file] of [
   const source = read(path.join(themesSrc, `${name}.css`))
   // The theme files define `--chart1` to `--chart5`, but the Tailwind mapping in `tailwind.css` reads
   // `--chart-1` to `--chart-5`, so chart colors would not resolve. Rename them in the copy only: the
-  // sources belong to apps/design-system and are not edited (D15). Report the mismatch to the owner.
+  // sources belong to apps/design-system and are left unchanged. Report the mismatch to its owners.
   const css = source.replaceAll(/--chart(\d)\b/g, '--chart-$1')
   write(out('styles', file), `@import './layers.css';\n@layer theme {\n${css}\n}\n`)
 }
