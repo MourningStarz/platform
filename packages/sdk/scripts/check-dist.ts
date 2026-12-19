@@ -29,7 +29,7 @@ const problems: string[] = []
  */
 const KNOWN_UNDEFINED: Record<string, string> = {
   '--font-heading':
-    '`@homestuck/styles` typeset.css reads it, no theme defines it. Reported to the styles owner.',
+    '`@homestuck/styles` typeset.css reads it, no theme defines it. The source is outside the SDK and is left unchanged.',
 }
 
 /**
