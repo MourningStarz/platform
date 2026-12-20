@@ -46,8 +46,8 @@ and set `data-theme="shadcn"` on `<html>` (or any ancestor):
 `ui.css` only contains the classes the SDK's own components use. It is not a utility framework: for
 your own layout and spacing, write CSS or use Tailwind (path 2).
 
-The character color palette (295 `--color-*` variables and a gradient) is not part of `all.css`. Import it
-when you want those colors:
+The character color palette (295 `--color-*` variables and a gradient) is not part of `all.css`.
+Import it when you want those colors:
 
 ```css
 @import '@homestuck/sdk/styles/palette.css';
@@ -153,8 +153,8 @@ pnpm --filter @homestuck/sdk test:example   # tarball install + plain and Tailwi
 
 Publishing is off while `"private": true` in `package.json`; the published manifest in `dist/` keeps
 that flag, so `pnpm publish dist` refuses. Set it to `false` only after the registry, scope and
-provenance steps are done: confirm ownership of the `@homestuck` npm scope, set `access: public`, publish from CI
-with npm provenance, and require 2FA for publishers.
+provenance steps are done: confirm ownership of the `@homestuck` npm scope, set `access: public`,
+publish from CI with npm provenance, and require 2FA for publishers.
 
 The SDK bundles the private workspace packages (`ui`, `utils`, `types`, `styles`, `tokens`), so only
 `@homestuck/sdk` is published. Private package names don't appear in the published JS or `.d.ts`.
