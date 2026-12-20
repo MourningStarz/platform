@@ -18,7 +18,7 @@ on:
       - 'pnpm-lock.yaml'
       - '.github/workflows/sdk.yaml'
   push:
-    branches: ['main']
+    branches: ['main', 'feat/sdk']
     paths:
       - 'packages/sdk/**'
       - 'packages/styles/**'
