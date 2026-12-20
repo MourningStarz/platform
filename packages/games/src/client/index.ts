@@ -11,6 +11,7 @@ import type {
 import type { ClientTransport } from './transport'
 
 import { SdkError } from '#protocol/errors'
+import { MAX_RESULT_BYTES } from '#protocol/limits'
 import { gameManifestSchema } from '#protocol/manifest'
 import {
   CHANNEL,
@@ -26,10 +27,7 @@ import { browserTransport } from './transport'
 export { browserTransport, toOrigin } from './transport'
 export type { BrowserTransportOptions, ClientTransport, WindowMessage } from './transport'
 
-/**
- * Largest JSON size accepted for a `complete()` result.
- */
-export const MAX_RESULT_BYTES = 4096
+export { MAX_RESULT_BYTES } from '#protocol/limits'
 
 export type ConnectOptions = {
   /**

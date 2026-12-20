@@ -1,4 +1,5 @@
 import type { ClientTransport, WindowMessage } from '#client/transport'
+import type { HostTransport } from '#host/transport'
 import type {
   GameContext,
   GameRequest,
@@ -99,6 +100,79 @@ export type TestHost = {
    * Resolves with the earliest request of a type, waiting for one if none has arrived.
    */
   waitFor: <T extends GameRequestType>(type: T) => Promise<RequestOf<T>>
+}
+
+export type Loopback = {
+  readonly clientTransport: ClientTransport
+  /**
+   * Delivers a window-level message to the host as if the game window had posted it, for testing
+   * origin, source and handshake checks.
+   */
+  deliverToHost: (message: Partial<WindowMessage> & { data: unknown }) => void
+  readonly gameOrigin: string
+  readonly hostOrigin: string
+  readonly hostTransport: HostTransport
+}
+
+/**
+ * A pair of transports that connect a real `connect()` client to a real `createHost()` host in
+ * memory, with the same origin and source checks as the browser. Messages are delivered in a
+ * microtask, and the private channel is a real `MessageChannel`.
+ */
+export const createLoopback = ({
+  gameOrigin = 'https://game.test',
+  hostOrigin = 'https://host.test',
+}: { gameOrigin?: string; hostOrigin?: string } = {}): Loopback => {
+  const hostWindow = Symbol('host-window')
+  const gameWindow = Symbol('game-window')
+  const hostListeners = new Set<(message: WindowMessage) => void>()
+  const gameListeners = new Set<(message: WindowMessage) => void>()
+  const deliver = (listeners: Set<(message: WindowMessage) => void>, message: WindowMessage) => {
+    queueMicrotask(() => {
+      for (const listener of listeners) listener(message)
+    })
+  }
+  const subscribeTo =
+    (listeners: Set<(message: WindowMessage) => void>) =>
+    (listener: (message: WindowMessage) => void) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    }
+  return {
+    clientTransport: {
+      hostOrigin,
+      isHostWindow: (source) => source === hostWindow,
+      postToHost: (message) => {
+        deliver(hostListeners, { data: message, origin: gameOrigin, ports: [], source: gameWindow })
+      },
+      subscribe: subscribeTo(gameListeners),
+    },
+    deliverToHost: (message) => {
+      deliver(hostListeners, {
+        origin: gameOrigin,
+        ports: [],
+        source: gameWindow,
+        ...message,
+      })
+    },
+    gameOrigin,
+    hostOrigin,
+    hostTransport: {
+      gameOrigin,
+      isGameWindow: (source) => source === gameWindow,
+      postToGame: (message, transfer) => {
+        deliver(gameListeners, {
+          data: message,
+          origin: hostOrigin,
+          ports: transfer,
+          source: hostWindow,
+        })
+      },
+      subscribe: subscribeTo(hostListeners),
+    },
+  }
 }
 
 const defaultResults: { [T in GameRequestType]: GameRequestResult<T> } = {

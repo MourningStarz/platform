@@ -7,6 +7,7 @@
   "imports": {
     "#client/*": "./src/client/*.ts",
     "#harness/*": "./src/harness/*.ts",
+    "#host/*": "./src/host/*.ts",
     "#protocol/*": "./src/protocol/*.ts",
     "#test/*": "./src/test/*.ts"
   },

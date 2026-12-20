@@ -4,17 +4,18 @@ Contract between a host page and a game running in a sandboxed iframe on a separ
 Engine-agnostic, with no dependency on React, Payload or the CMS.
 
 > Status: alpha, private. Games track, parked. Not part of `@homestuck/sdk`. Covers the protocol,
-> the game client, the test harness and the host-side iframe transport. The host-side handshake and
-> request handling, saves, analytics and the Phaser plugin (`./phaser`) are not built yet.
+> the game client, the test harness and the host side (iframe transport, handshake and request
+> handling). Saves, analytics, a host UI component and the Phaser plugin (`./phaser`) are not built
+> yet.
 
 ## Entry points
 
-| Entry                       | Runs in     | Contents                                                                   |
-| --------------------------- | ----------- | -------------------------------------------------------------------------- |
-| `@homestuck/games/protocol` | Everywhere  | `game.json` manifest schema, message schemas, protocol version, `SdkError` |
-| `@homestuck/games/client`   | Game iframe | `connect()` and the game-side API                                          |
-| `@homestuck/games/harness`  | Tests       | `createTestHost()`, an in-memory host using a real `MessageChannel`        |
-| `@homestuck/games/host`     | Host page   | `createGameFrame()` and `iframeTransport()`                                |
+| Entry                       | Runs in     | Contents                                                                              |
+| --------------------------- | ----------- | ------------------------------------------------------------------------------------- |
+| `@homestuck/games/protocol` | Everywhere  | `game.json` manifest schema, message schemas, protocol version, `SdkError`            |
+| `@homestuck/games/client`   | Game iframe | `connect()` and the game-side API                                                     |
+| `@homestuck/games/harness`  | Tests       | `createTestHost()` and `createLoopback()`, in-memory hosts on a real `MessageChannel` |
+| `@homestuck/games/host`     | Host page   | `createGameFrame()`, `iframeTransport()` and `createHost()`                           |
 
 ## Handshake
 
@@ -87,28 +88,71 @@ for version mismatches. `deliver()` and `postRaw()` send untrusted input to the 
 ## Host usage
 
 ```ts
-import { createGameFrame, iframeTransport } from '@homestuck/games/host'
+import { createGameFrame, createHost, iframeTransport } from '@homestuck/games/host'
 
 const { gameOrigin, iframe } = createGameFrame({
   src: 'https://games.example.com/sample/1.0.0/index.html',
   title: 'Sample game',
 })
 document.body.append(iframe)
-const transport = iframeTransport({ gameOrigin, iframe })
+const host = createHost({
+  adapter: {
+    checkpoint: (id) => saveCheckpoint(id),
+    complete: (outcome, result) => saveOutcome(outcome, result),
+    exit: () => iframe.remove(),
+    fullscreen: async () => {
+      await iframe.requestFullscreen()
+      return true
+    },
+  },
+  context: { checkpoints: alreadyReached, locale: 'en-US', params: { level: 2 } },
+  manifest,
+  transport: iframeTransport({ gameOrigin, iframe }),
+})
+await host.connected // rejects with TIMEOUT if the game never says hello
+host.emit('volume', { volume: 0.5 })
 ```
 
 `createGameFrame` builds a sandboxed iframe (`allow-scripts allow-same-origin`) and adds
 `?host=<host origin>` to the game's URL. It refuses a game served from the host's own origin,
 because that sandbox is only safe across origins. `iframeTransport` is how the host reaches the game
-window before the private channel exists. It only carries the handshake; the host-side handshake
-that uses it is not built yet.
+window before the private channel exists.
+
+`createHost` does the host side of the handshake and then serves requests:
+
+1. It accepts a `hello` only from the game window and the game origin, for the manifest id it was
+   given, and when the protocol ranges overlap. Anything else is ignored.
+2. It picks the highest common protocol version, transfers one end of a private `MessageChannel` in
+   `connect`, and sends `init` with the launch context.
+3. It validates every request, checks ids against the manifest, and passes accepted requests to your
+   adapter. A request the adapter has no handler for is answered `UNSUPPORTED`, and the matching
+   capability (`fullscreen`, `audio-duck`, `progress`) is left out of the context.
+
+A host serves one connection. If the game reloads, close the host and create another. Handlers are
+called without a `this` binding.
+
+| Rule the host enforces                                                  | Error to the game                                         |
+| ----------------------------------------------------------------------- | --------------------------------------------------------- |
+| Checkpoint, achievement or outcome not declared in the manifest         | `INVALID`                                                 |
+| `complete()` result over `MAX_RESULT_BYTES`                             | `TOO_LARGE`                                               |
+| `complete()` after an accepted outcome (a failed report may be retried) | `NOT_ALLOWED`                                             |
+| More than `maxConcurrentRequests` (16) requests in progress             | `RATE_LIMITED`                                            |
+| Adapter throws an `SdkError`                                            | the same code and message                                 |
+| Adapter throws anything else                                            | `HOST_ERROR`, with a generic message that hides the cause |
+
+A checkpoint is recorded once per id; repeats and checkpoints in `context.checkpoints` are answered
+without calling the adapter.
+
+To test a game against a real host, `createLoopback()` from `@homestuck/games/harness` returns a
+client and host transport pair that talk to each other in memory.
 
 ## Result size
 
 `complete(outcome, result)` limits `result` to 4096 bytes of JSON (`MAX_RESULT_BYTES`), counted as
 UTF-8 bytes of `JSON.stringify(result)`. A larger result fails with `TOO_LARGE`, and one that can't
-be serialized (a `bigint` or a circular reference) fails with `INVALID`. The limit is checked in the
-client only; the message schema does not enforce it, so a host must check the size itself.
+be serialized (a `bigint` or a circular reference) fails with `INVALID`. The client checks the limit
+before sending and `createHost` checks it again on receipt. The message schema itself does not
+enforce it, so a custom host must check the size too.
 
 ## Versioning
 
