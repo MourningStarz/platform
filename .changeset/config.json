@@ -11,7 +11,8 @@
   ],
   "commit": true,
   "ignore": [],
+  "privatePackages": { "version": true, "tag": false },
   "fixed": [],
-  "linked": [["@homestuck/*"]],
+  "linked": [["@homestuck/assets", "@homestuck/styles", "@homestuck/tokens", "@homestuck/ui"]],
   "updateInternalDependencies": "patch"
 }
