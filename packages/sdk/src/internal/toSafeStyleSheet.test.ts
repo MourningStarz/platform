@@ -142,6 +142,16 @@ describe('toSafeStyleSheet', () => {
     expect(rejections[0]?.reason).toBe("Number needs a unit; pass a string such as '100px'")
   })
 
+  it('writes plain numbers for grid lines, line clamps, tab size and SVG strokes', () => {
+    expect(
+      toSafeStyleSheet({
+        '.a': { WebkitLineClamp: 3, gridColumnStart: 2, gridRow: 1, strokeWidth: 2, tabSize: 4 },
+      }),
+    ).toBe(
+      '.a {\n  -webkit-line-clamp: 3;\n  grid-column-start: 2;\n  grid-row: 1;\n  stroke-width: 2;\n  tab-size: 4;\n}',
+    )
+  })
+
   it('keeps a number with a unit when it is passed as a string', () => {
     expect(toSafeStyleSheet({ '.a': { width: '100px' } })).toBe('.a {\n  width: 100px;\n}')
   })
