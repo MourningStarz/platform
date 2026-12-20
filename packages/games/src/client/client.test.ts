@@ -7,7 +7,7 @@ import { createTestHost } from '#harness/index'
 import { CHANNEL, SdkError } from '#protocol/index'
 import { manifest } from '#test/fixtures'
 
-import { browserTransport, connect, toOrigin } from './index'
+import { browserTransport, connect, MAX_RESULT_BYTES, toOrigin } from './index'
 
 const cleanups: (() => void)[] = []
 
@@ -164,6 +164,35 @@ describe('progress reporting', () => {
   it('rejects oversized results', async () => {
     const { client } = await setup()
     await expectCode(client.complete('win', { blob: 'x'.repeat(5000) }), 'TOO_LARGE')
+  })
+
+  it('accepts a result of exactly 4096 bytes and rejects one byte more', async () => {
+    // `{"a":""}` is 8 bytes, so 4088 ASCII characters fill the limit.
+    const exact = { a: 'x'.repeat(MAX_RESULT_BYTES - 8) }
+    expect(new TextEncoder().encode(JSON.stringify(exact))).toHaveLength(MAX_RESULT_BYTES)
+    const first = await setup()
+    await first.client.complete('win', exact)
+    const second = await setup()
+    await expectCode(
+      second.client.complete('win', { a: 'x'.repeat(MAX_RESULT_BYTES - 7) }),
+      'TOO_LARGE',
+    )
+  })
+
+  it('counts bytes, not characters, against the result limit', async () => {
+    // Each euro sign is one character and three bytes, so this is under 4096 characters but over 4096 bytes.
+    const { client } = await setup()
+    const result = { a: '\u20AC'.repeat(1363) }
+    expect(JSON.stringify(result).length).toBeLessThan(MAX_RESULT_BYTES)
+    await expectCode(client.complete('win', result), 'TOO_LARGE')
+  })
+
+  it('rejects a result that cannot be serialized as JSON', async () => {
+    const { client } = await setup()
+    await expectCode(client.complete('win', { count: 1n }), 'INVALID')
+    const circular: Record<string, unknown> = {}
+    circular.self = circular
+    await expectCode(client.complete('win', circular), 'INVALID')
   })
 
   it('surfaces host errors with their code', async () => {

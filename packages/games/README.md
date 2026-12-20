@@ -4,8 +4,8 @@ Contract between a host page and a game running in a sandboxed iframe on a separ
 Engine-agnostic, with no dependency on React, Payload or the CMS.
 
 > Status: alpha, private. Games track, parked. Not part of `@homestuck/sdk`. Covers the protocol,
-> the game client and the test harness. Saves, analytics, the Phaser plugin (`./phaser`) and the
-> host component (`./host`) are not built yet.
+> the game client, the test harness and the host-side iframe transport. The host-side handshake and
+> request handling, saves, analytics and the Phaser plugin (`./phaser`) are not built yet.
 
 ## Entry points
 
@@ -14,6 +14,7 @@ Engine-agnostic, with no dependency on React, Payload or the CMS.
 | `@homestuck/games/protocol` | Everywhere  | `game.json` manifest schema, message schemas, protocol version, `SdkError` |
 | `@homestuck/games/client`   | Game iframe | `connect()` and the game-side API                                          |
 | `@homestuck/games/harness`  | Tests       | `createTestHost()`, an in-memory host using a real `MessageChannel`        |
+| `@homestuck/games/host`     | Host page   | `createGameFrame()` and `iframeTransport()`                                |
 
 ## Handshake
 
@@ -82,6 +83,32 @@ host.close()
 `createTestHost` options simulate failures: `handlers` to return results or throw an `SdkError` per
 request type, `respondToHello: false` or `sendInit: false` for handshake timeouts, and `protocol`
 for version mismatches. `deliver()` and `postRaw()` send untrusted input to the game.
+
+## Host usage
+
+```ts
+import { createGameFrame, iframeTransport } from '@homestuck/games/host'
+
+const { gameOrigin, iframe } = createGameFrame({
+  src: 'https://games.example.com/sample/1.0.0/index.html',
+  title: 'Sample game',
+})
+document.body.append(iframe)
+const transport = iframeTransport({ gameOrigin, iframe })
+```
+
+`createGameFrame` builds a sandboxed iframe (`allow-scripts allow-same-origin`) and adds
+`?host=<host origin>` to the game's URL. It refuses a game served from the host's own origin,
+because that sandbox is only safe across origins. `iframeTransport` is how the host reaches the game
+window before the private channel exists. It only carries the handshake; the host-side handshake
+that uses it is not built yet.
+
+## Result size
+
+`complete(outcome, result)` limits `result` to 4096 bytes of JSON (`MAX_RESULT_BYTES`), counted as
+UTF-8 bytes of `JSON.stringify(result)`. A larger result fails with `TOO_LARGE`, and one that can't
+be serialized (a `bigint` or a circular reference) fails with `INVALID`. The limit is checked in the
+client only; the message schema does not enforce it, so a host must check the size itself.
 
 ## Versioning
 

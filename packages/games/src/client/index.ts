@@ -342,11 +342,16 @@ export const connect = async ({
       declared(manifest.outcomes, outcome, 'Outcome')
       if (completion)
         throw new SdkError('NOT_ALLOWED', 'complete() was already called this session')
-      if (
-        result !== undefined &&
-        new TextEncoder().encode(JSON.stringify(result)).length > MAX_RESULT_BYTES
-      ) {
-        throw new SdkError('TOO_LARGE', `Result exceeds ${String(MAX_RESULT_BYTES)} bytes`)
+      if (result !== undefined) {
+        let json: string
+        try {
+          json = JSON.stringify(result)
+        } catch {
+          throw new SdkError('INVALID', 'Result must be JSON-serializable')
+        }
+        if (new TextEncoder().encode(json).length > MAX_RESULT_BYTES) {
+          throw new SdkError('TOO_LARGE', `Result exceeds ${String(MAX_RESULT_BYTES)} bytes`)
+        }
       }
       const sent = send('complete', result === undefined ? { outcome } : { outcome, result }).then(
         () => undefined,
